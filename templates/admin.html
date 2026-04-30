@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PII Shield — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060b18;--nav:rgba(6,11,24,.97);--card:rgba(13,22,45,.72);
+  --bd:rgba(0,212,180,.14);--teal:#00d4b4;--dim:rgba(0,212,180,.18);
+  --amber:#f59e0b;--red:#ef4444;--green:#10b981;--blue:#3b82f6;--purple:#8b5cf6;
+  --white:#f0f4ff;--muted:rgba(200,215,255,.45);
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);}
+.bg-fx{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 50% at 15% 5%,rgba(0,120,140,.2),transparent 55%),radial-gradient(ellipse 55% 65% at 85% 95%,rgba(0,60,170,.18),transparent 55%),#060b18;}
+.grid-fx{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,180,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,180,.028) 1px,transparent 1px);background-size:52px 52px;}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--nav);border-bottom:1px solid var(--bd);backdrop-filter:blur(24px);}
+.nav-brand{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;background:linear-gradient(135deg,#fff 40%,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-brand svg{width:20px;height:20px;color:var(--teal);-webkit-text-fill-color:initial;}
+.nav-r{display:flex;align-items:center;gap:12px;}
+.pill{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.pill-amber{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.28);color:var(--amber);}
+.nav-user{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
+.ava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,rgba(0,212,180,.25),rgba(0,80,200,.25));border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--teal);}
+.btn-logout{padding:6px 14px;border-radius:7px;background:transparent;border:1px solid rgba(239,68,68,.3);color:rgba(239,68,68,.8);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;}
+.btn-logout:hover{background:rgba(239,68,68,.08);color:var(--red);}
+
+/* TABS */
+.tabs{position:fixed;top:60px;left:0;right:0;z-index:150;display:flex;background:rgba(6,11,24,.98);border-bottom:1px solid var(--bd);backdrop-filter:blur(20px);padding:0 20px;overflow-x:auto;}
+.tab{display:flex;align-items:center;gap:7px;padding:12px 14px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.tab svg{width:13px;height:13px;}
+.tab:hover{color:var(--white);}
+.tab.on{color:var(--teal);border-bottom-color:var(--teal);}
+.bage{background:var(--red);color:#fff;border-radius:9px;font-size:9px;font-weight:700;padding:1px 5px;}
+
+/* MAIN */
+.main{position:relative;z-index:10;margin-top:108px;padding:22px 26px 60px;max-width:1280px;margin-left:auto;margin-right:auto;}
+.panel{display:none;}.panel.on{display:block;}
+.ph{margin-bottom:20px;}
+.ph h1{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;margin-bottom:3px;}
+.ph p{font-size:12px;color:var(--muted);}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:20px;}
+.sc{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:15px 17px;backdrop-filter:blur(16px);display:flex;align-items:center;gap:12px;}
+.si{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.si svg{width:16px;height:16px;}
+.si-t{background:rgba(0,212,180,.12);color:var(--teal);}
+.si-a{background:rgba(245,158,11,.12);color:var(--amber);}
+.si-g{background:rgba(16,185,129,.12);color:var(--green);}
+.si-r{background:rgba(239,68,68,.12);color:var(--red);}
+.sv{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;}
+.sl{font-size:11px;color:var(--muted);margin-top:1px;}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.04);}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.ct{display:flex;align-items:center;gap:9px;}
+.ci{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ci svg{width:15px;height:15px;}
+.ci-t{background:rgba(0,212,180,.12);color:var(--teal);}
+.ci-a{background:rgba(245,158,11,.12);color:var(--amber);}
+.ci-g{background:rgba(16,185,129,.12);color:var(--green);}
+.ci-r{background:rgba(239,68,68,.12);color:var(--red);}
+.ci-b{background:rgba(59,130,246,.12);color:var(--blue);}
+.ci-p{background:rgba(139,92,246,.12);color:var(--purple);}
+.ct h2{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.ct p{font-size:11px;color:var(--muted);margin-top:1px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* DROPZONE */
+.dz{border:2px dashed rgba(0,212,180,.22);border-radius:11px;padding:26px 16px;text-align:center;cursor:pointer;transition:all .25s;background:rgba(0,0,0,.2);}
+.dz:hover,.dz.ov{border-color:var(--teal);background:rgba(0,212,180,.04);}
+.dz-ic{width:38px;height:38px;margin:0 auto 10px;background:rgba(0,212,180,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.dz-ic svg{width:19px;height:19px;color:var(--teal);}
+.dz h3{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;}
+.dz p{font-size:11px;color:var(--muted);}
+.dz input{display:none;}
+
+/* FILE LIST */
+.flist{margin-top:11px;display:flex;flex-direction:column;gap:6px;max-height:175px;overflow-y:auto;}
+.fi{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.04);}
+.fth{width:26px;height:26px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.fth svg{width:12px;height:12px;}
+.ft-pdf{background:rgba(239,68,68,.12);color:#f87171;}
+.ft-doc{background:rgba(59,130,246,.12);color:#60a5fa;}
+.ft-csv{background:rgba(16,185,129,.12);color:var(--green);}
+.ft-oth{background:rgba(200,215,255,.07);color:var(--muted);}
+.fm{flex:1;min-width:0;}
+.fm .fn{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fm .fs{font-size:10px;color:var(--muted);}
+.fdl{width:20px;height:20px;border-radius:5px;border:none;background:rgba(239,68,68,.08);color:rgba(239,68,68,.6);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.fdl:hover{background:rgba(239,68,68,.18);color:var(--red);}
+.fdl svg{width:10px;height:10px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:9px;border:none;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .22s;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn svg{width:13px;height:13px;}
+.btn-t{background:linear-gradient(135deg,#00d4b4,#0088cc);color:#fff;box-shadow:0 4px 15px rgba(0,212,180,.26);}
+.btn-t:not(:disabled):hover{box-shadow:0 6px 22px rgba(0,212,180,.42);transform:translateY(-1px);}
+.btn-a{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:0 4px 15px rgba(245,158,11,.26);}
+.btn-a:not(:disabled):hover{transform:translateY(-1px);}
+.btn-g{background:transparent;border:1px solid var(--bd);color:var(--muted);}
+.btn-g:hover{border-color:var(--teal);color:var(--teal);}
+.btn-row{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap;}
+.bic{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--teal);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;}
+.bic:hover{background:var(--dim);}
+.bic svg{width:11px;height:11px;}
+.bsm{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;border:none;cursor:pointer;transition:all .2s;}
+.bsm svg{width:10px;height:10px;}
+.bs-g{background:rgba(16,185,129,.12);color:var(--green);}
+.bs-g:hover{background:rgba(16,185,129,.25);}
+.bs-r{background:rgba(239,68,68,.08);color:#f87171;}
+.bs-r:hover{background:rgba(239,68,68,.18);}
+.bs-b{background:rgba(59,130,246,.1);color:#93c5fd;}
+.bs-b:hover{background:rgba(59,130,246,.22);}
+
+/* PROGRESS */
+.prg-w{margin-top:11px;display:none;}
+.prg-l{font-size:11px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between;}
+.prg-b{height:4px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.prg-f{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--teal),#0088cc);width:0%;transition:width .15s linear;}
+
+/* LOG BOX */
+.logb{padding:10px;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.05);font-family:monospace;font-size:11px;color:rgba(200,215,255,.5);overflow-y:auto;}
+.ll{line-height:1.85;}
+.ll.ok{color:var(--green);}
+.ll.wn{color:var(--amber);}
+.ll.nf{color:var(--teal);}
+
+/* TABLE */
+.tw{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{text-align:left;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;padding:0 10px 9px;border-bottom:1px solid var(--bd);white-space:nowrap;}
+.tbl td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(0,212,180,.025);}
+.er td{text-align:center;color:var(--muted);padding:28px 10px !important;}
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap;}
+.tg{background:rgba(16,185,129,.12);color:var(--green);}
+.tr{background:rgba(239,68,68,.12);color:#f87171;}
+.ta{background:rgba(245,158,11,.12);color:var(--amber);}
+.tb{background:rgba(59,130,246,.12);color:#93c5fd;}
+.tp{background:rgba(139,92,246,.12);color:#c4b5fd;}
+.risk-bar{display:inline-flex;align-items:center;gap:6px;}
+.rb{height:5px;background:rgba(255,255,255,.08);border-radius:3px;width:60px;}
+.rf{height:100%;border-radius:3px;}
+
+/* LOG TOOLBAR */
+.ltb{display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap;}
+.lsw{flex:1;min-width:130px;position:relative;}
+.lsw svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:var(--muted);pointer-events:none;}
+.lsw input{width:100%;padding:7px 9px 7px 28px;background:rgba(0,0,0,.3);border:1px solid rgba(0,212,180,.12);border-radius:8px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;transition:all .2s;}
+.lsw input::placeholder{color:rgba(200,215,255,.2);}
+.lsw input:focus{border-color:var(--teal);}
+.fsel{padding:7px 10px;background:rgba(0,0,0,.3);border:1px solid rgba(0,212,180,.12);border-radius:8px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;cursor:pointer;}
+.fsel option{background:#0d1628;}
+
+/* THREAT */
+.tbanner{display:flex;align-items:center;gap:11px;padding:12px 15px;border-radius:11px;margin-bottom:16px;}
+.tbanner.safe{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.22);color:var(--green);}
+.tbanner.warn{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.22);color:var(--amber);}
+.tbanner.dang{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.22);color:#fca5a5;}
+.tbanner svg{width:19px;height:19px;flex-shrink:0;}
+.tbt{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:1px;}
+.ac{border-radius:10px;padding:13px 15px;margin-bottom:9px;display:flex;gap:11px;align-items:flex-start;}
+.ac.HIGH{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);}
+.ac.MEDIUM{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);}
+.ac.LOW{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.d-H{background:var(--red);box-shadow:0 0 7px rgba(239,68,68,.6);}
+.d-M{background:var(--amber);box-shadow:0 0 7px rgba(245,158,11,.6);}
+.d-L{background:var(--blue);box-shadow:0 0 7px rgba(59,130,246,.6);}
+.ab{flex:1;}
+.at{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:3px;}
+.ad{font-size:11px;color:var(--muted);margin-bottom:2px;}
+.am{font-size:10px;color:rgba(200,215,255,.3);}
+.nbtn{padding:5px 10px;border-radius:6px;font-size:10px;font-weight:600;border:none;cursor:pointer;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;margin-top:5px;transition:all .2s;}
+.nbtn:hover{opacity:.85;}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,212,180,.3);border-top-color:var(--teal);border-radius:50%;animation:spn .7s linear infinite;}
+@keyframes spn{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;z-index:9999;padding:11px 16px;border-radius:11px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:9px;backdrop-filter:blur(20px);box-shadow:0 8px 30px rgba(0,0,0,.4);transform:translateY(60px);opacity:0;transition:all .3s cubic-bezier(.22,.68,0,1.2);max-width:320px;}
+.toast.on{transform:translateY(0);opacity:1;}
+.toast svg{width:13px;height:13px;flex-shrink:0;}
+.t-s{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);color:var(--green);}
+.t-e{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#f87171;}
+.t-i{background:rgba(0,212,180,.12);border:1px solid rgba(0,212,180,.3);color:var(--teal);}
+.t-w{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);}
+
+@media(max-width:900px){.g2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.main{padding:14px 12px 60px}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(0,212,180,.2);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div><div class="grid-fx"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>PII Shield
+  </div>
+  <div class="nav-r">
+    <span class="pill pill-amber">&#9881; Admin</span>
+    <div class="nav-user"><div class="ava" id="ava">A</div><span id="uname">admin</span></div>
+    <button class="btn-logout" onclick="doLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" id="tn-upload" onclick="sw('upload')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload &amp; Sanitize
+  </button>
+  <button class="tab" id="tn-allfiles" onclick="sw('allfiles')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>All Files
+  </button>
+  <button class="tab" id="tn-activity" onclick="sw('activity')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>User Activity
+  </button>
+  <button class="tab" id="tn-logs" onclick="sw('logs')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Audit Logs
+  </button>
+  <button class="tab" id="tn-threats" onclick="sw('threats')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Threat Monitor
+    <span class="bage" id="tc" style="display:none">0</span>
+  </button>
+</div>
+
+<main class="main">
+  <!-- STATS -->
+  <div class="stats">
+    <div class="sc"><div class="si si-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div><div class="sv" id="su">0</div><div class="sl">Files Uploaded</div></div></div>
+    <div class="sc"><div class="si si-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><div class="sv" id="ss">0</div><div class="sl">Sanitized</div></div></div>
+    <div class="sc"><div class="si si-g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="sv" id="sp">0</div><div class="sl">PII Fields Removed</div></div></div>
+    <div class="sc"><div class="si si-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div><div class="sv" id="sthr">0</div><div class="sl">Threats Detected</div></div></div>
+  </div>
+
+  <!-- UPLOAD PANEL -->
+  <div class="panel on" id="panel-upload">
+    <div class="ph"><h1>Upload &amp; Sanitize</h1><p>Drop files — PII auto-detected and masked. Original stored per-user.</p></div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><div class="ci ci-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div><h2>Upload Documents</h2><p>PDF, DOCX, CSV, TXT, JSON, SQL, MD</p></div></div></div>
+        <div class="dz" id="dz" onclick="document.getElementById('fi').click()" ondragover="dvr(event)" ondragleave="dlv()" ondrop="ddp(event)">
+          <div class="dz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <h3>Drop files here</h3><p>or click to browse &middot; max 50MB per file</p>
+          <input type="file" id="fi" multiple accept=".pdf,.docx,.csv,.xlsx,.txt,.sql,.json" onchange="hf(this.files)"/>
+        </div>
+        <div class="flist" id="flist"></div>
+        <div class="prg-w" id="pw"><div class="prg-l"><span id="pl">Processing...</span><span id="pp">0%</span></div><div class="prg-b"><div class="prg-f" id="pf"></div></div></div>
+        <div class="btn-row">
+          <button class="btn btn-t" id="sbtn" onclick="doSanitize()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Sanitize Files</button>
+          <button class="btn btn-g" onclick="clearF()">Clear</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><div class="ci ci-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div><div><h2>Sanitization Log</h2><p>Real-time processing output</p></div></div><button class="bic" onclick="clearLog()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Clear</button></div>
+        <div class="logb" id="logb" style="height:290px"><div class="ll nf">[INFO] PII Shield v2. Drop files and click Sanitize.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALL FILES PANEL -->
+  <div class="panel" id="panel-allfiles">
+    <div class="ph"><h1>All Files</h1><p>Every user's original and sanitized files — admin download access to both</p></div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ci ci-g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div><h2>All Processed Files</h2><p>Original + sanitized versions per user</p></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <div class="lsw" style="min-width:160px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search files..." id="afsearch" oninput="filterAF()"/></div>
+          <select class="fsel" id="afowner" onchange="filterAF()"><option value="">All Users</option></select>
+          <button class="bic" onclick="loadAllFiles()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table class="tbl">
+          <thead><tr><th>Original File</th><th>Owner</th><th>Size</th><th>PII Removed</th><th>Risk</th><th>Date</th><th>Download Original</th><th>Download Sanitized</th></tr></thead>
+          <tbody id="aftbody"><tr class="er"><td colspan="8">Click Refresh to load files.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER ACTIVITY PANEL -->
+  <div class="panel" id="panel-activity">
+    <div class="ph"><h1>User Activity</h1><p>Who uploaded, sanitized, and downloaded which files</p></div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ci ci-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div><div><h2>User File Activity</h2><p>Full activity trail per user</p></div></div>
+        <div style="display:flex;gap:6px">
+          <select class="fsel" id="actfil" onchange="filterAct()"><option value="">All Actions</option><option value="upload">Upload</option><option value="sanitize">Sanitize</option><option value="download_sanitized">Download Sanitized</option><option value="download_original">Download Original</option><option value="login">Login</option></select>
+          <button class="bic" onclick="loadActivity()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div class="tw"><table class="tbl"><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>File</th><th>IP</th><th>Detail</th></tr></thead><tbody id="acttbody"><tr class="er"><td colspan="6">Click Refresh to load.</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- AUDIT LOGS PANEL -->
+  <div class="panel" id="panel-logs">
+    <div class="ph"><h1>Audit Logs</h1><p>Immutable append-only log of all system events — admin access only</p></div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ci ci-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><h2>System Audit Log</h2><p>All events — timestamped, non-editable</p></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="bic" onclick="exportLogs()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button>
+          <button class="bic" onclick="loadAuditLogs()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div class="ltb">
+        <div class="lsw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search logs..." id="lsrch" oninput="filterLogs()"/></div>
+        <select class="fsel" id="lact" onchange="filterLogs()"><option value="">All Actions</option><option value="login">Login</option><option value="login_failed">Failed Login</option><option value="upload">Upload</option><option value="sanitize">Sanitize</option><option value="download_sanitized">Download Sanitized</option><option value="download_original">Download Original</option><option value="upload_blocked">Blocked Upload</option></select>
+        <select class="fsel" id="lusr" onchange="filterLogs()"><option value="">All Users</option></select>
+      </div>
+      <div class="tw"><table class="tbl"><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>File</th><th>IP</th><th>Detail</th></tr></thead><tbody id="logtbody"><tr class="er"><td colspan="6"><span class="spin"></span>&nbsp;Loading...</td></tr></tbody></table></div>
+      <div style="margin-top:9px;font-size:11px;color:var(--muted);text-align:right" id="logcnt"></div>
+    </div>
+  </div>
+
+  <!-- THREAT PANEL -->
+  <div class="panel" id="panel-threats">
+    <div class="ph"><h1>Threat Monitor</h1><p>Automated detection of suspicious patterns, IP blocking, and malicious activity</p></div>
+    <div id="tbanner" class="tbanner safe">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      <div><div class="tbt">System Secure</div><div style="font-size:12px">No threats detected.</div></div>
+    </div>
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card">
+        <div class="ch"><div class="ct"><div class="ci ci-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div><h2>Detection Rules</h2><p>Active monitoring criteria</p></div></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:8px"><span style="font-size:12px;font-weight:500">Brute Force Login</span><span class="tag tr">&ge;5 failed attempts</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:8px"><span style="font-size:12px;font-weight:500">IP Rate Blocking</span><span class="tag tr">Auto-blocked by server</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);border-radius:8px"><span style="font-size:12px;font-weight:500">Mass Download</span><span class="tag ta">&gt;10 files / user</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);border-radius:8px"><span style="font-size:12px;font-weight:500">Multiple IPs</span><span class="tag ta">&gt;3 IPs per user</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:8px"><span style="font-size:12px;font-weight:500">Off-Hours Access</span><span class="tag tb">Before 7am / After 11pm</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:8px"><span style="font-size:12px;font-weight:500">Malicious Payload</span><span class="tag tr">SQLi / XSS / PathTraversal</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><div class="ci ci-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div><h2>Notification Settings</h2><p>Alert admin on threat detection</p></div></div></div>
+        <div style="margin-bottom:11px"><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:5px;letter-spacing:.06em;text-transform:uppercase">Admin Email / Webhook</label><input type="text" id="ntgt" placeholder="admin@company.com" style="width:100%;padding:8px 10px;background:rgba(0,0,0,.3);border:1px solid rgba(0,212,180,.15);border-radius:8px;color:var(--white);font-size:12px;outline:none;font-family:'DM Sans',sans-serif"/></div>
+        <div style="margin-bottom:13px"><label style="font-size:10px;color:var(--muted);display:block;margin-bottom:5px;letter-spacing:.06em;text-transform:uppercase">Minimum Severity</label><select id="nsev" class="fsel" style="width:100%"><option value="ALL">All (Low, Medium, High)</option><option value="MEDIUM" selected>Medium &amp; High only</option><option value="HIGH">High severity only</option></select></div>
+        <div id="sec-stats" style="margin-bottom:13px;padding:10px;background:rgba(0,0,0,.25);border-radius:8px;font-size:11px;color:var(--muted)">Loading security stats...</div>
+        <button class="btn btn-a" style="width:100%" onclick="runScan()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>Run Threat Scan
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><div class="ci ci-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><h2>Active Alerts</h2><p>Threats found in latest scan</p></div></div><button class="bic" onclick="runScan()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Re-scan</button></div>
+      <div id="alerts-c"><div style="text-align:center;padding:32px;color:var(--muted);font-size:12px">Click "Run Threat Scan" to analyse audit logs for suspicious patterns.</div></div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="t-ic"></svg><span id="t-msg"></span></div>
+
+<script>
+const TK = localStorage.getItem('token');
+const ROLE = localStorage.getItem('role');
+const UN = localStorage.getItem('username') || 'admin';
+if (!TK || ROLE !== 'admin') location.href = '/';
+document.getElementById('uname').textContent = UN;
+document.getElementById('ava').textContent = UN.charAt(0).toUpperCase();
+
+const UF = [], PD = [];
+let stu=0,sts=0,stp=0, allLogs=[], allAct=[], allAF=[];
+
+// ── Tabs ──
+function sw(n){
+  document.querySelectorAll('.panel,.tab').forEach(e=>e.classList.remove('on'));
+  document.getElementById('panel-'+n).classList.add('on');
+  document.getElementById('tn-'+n).classList.add('on');
+  if(n==='logs')     loadAuditLogs();
+  if(n==='activity') loadActivity();
+  if(n==='allfiles') loadAllFiles();
+  if(n==='threats')  runScan();
+}
+
+// ── Dropzone ──
+function dvr(e){e.preventDefault();document.getElementById('dz').classList.add('ov');}
+function dlv(){document.getElementById('dz').classList.remove('ov');}
+function ddp(e){e.preventDefault();dlv();hf(e.dataTransfer.files);}
+function ec(n){const x=n.split('.').pop().toLowerCase();return {pdf:'ft-pdf',doc:'ft-doc',docx:'ft-doc',csv:'ft-csv',xlsx:'ft-csv'}[x]||'ft-oth';}
+function sz(b){if(b<1024)return b+'B';if(b<1048576)return (b/1024).toFixed(1)+'KB';return (b/1048576).toFixed(1)+'MB';}
+function ico(n){const x=n.split('.').pop().toLowerCase();if(x==='pdf')return '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>';return '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>';}
+function hf(fs){Array.from(fs).forEach(f=>{if(!UF.find(u=>u.name===f.name))UF.push(f);});rfl();}
+function rfl(){document.getElementById('flist').innerHTML=UF.map((f,i)=>`<div class="fi"><div class="fth ${ec(f.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ico(f.name)}</svg></div><div class="fm"><div class="fn">${f.name}</div><div class="fs">${sz(f.size)}</div></div><button class="fdl" onclick="rmF(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>`).join('');}
+function rmF(i){UF.splice(i,1);rfl();}
+function clearF(){UF.length=0;document.getElementById('flist').innerHTML='';}
+function clearLog(){document.getElementById('logb').innerHTML='<div class="ll nf">[INFO] Log cleared.</div>';}
+
+// ── Sanitize ──
+async function doSanitize(){
+  if(!UF.length){toast('No files selected.','e');return;}
+  const btn=document.getElementById('sbtn'),lb=document.getElementById('logb');
+  const pw=document.getElementById('pw'),pf=document.getElementById('pf'),pp=document.getElementById('pp'),pl=document.getElementById('pl');
+  btn.disabled=true; lb.innerHTML=''; pw.style.display='block'; pf.style.width='5%'; pp.textContent='5%';
+  const al=(c,m)=>{lb.innerHTML+='<div class="ll '+c+'">'+m+'</div>';lb.scrollTop=lb.scrollHeight;};
+  al('nf','[INFO] PII Shield Sanitizer v2 — starting...');
+  al('nf','[SCAN] '+UF.length+' file(s) queued');
+  const fd=new FormData(); UF.forEach(f=>fd.append('files',f));
+  let fp=5; const iv=setInterval(()=>{if(fp<75){fp+=4;pf.style.width=fp+'%';pp.textContent=fp+'%';}},200);
+  pl.textContent='Uploading & sanitizing...';
+  try{
+    const res=await fetch('/api/admin/upload',{method:'POST',headers:{Authorization:'Bearer '+TK},body:fd});
+    clearInterval(iv);
+    if(res.status===401||res.status===422){toast('Session expired.','e');setTimeout(doLogout,1500);return;}
+    const d=await res.json();
+    if(!res.ok){al('wn','[ERROR] '+(d.error||'Server error'));toast(d.error||'Failed','e');pw.style.display='none';btn.disabled=false;return;}
+    pf.style.width='100%';pp.textContent='100%';pl.textContent='Complete!';
+    let tp=0;
+    (d.results||[]).forEach(r=>{
+      if(r.status==='success'){
+        al('ok','[DONE]  '+r.file+' \u2192 '+r.sanitized_file);
+        const sm=Object.entries(r.pii_summary||{}).map(([k,v])=>k+':'+v).join(' ');
+        if(sm) al('wn','[MASK]  '+sm);
+        al('ok','[PII]   '+r.pii_found+' field(s) | Risk: '+r.risk+'%');
+        tp+=r.pii_found||0;
+        PD.push({name:r.sanitized_file,orig:r.file,owner:UN,pii:r.pii_found,risk:r.risk,size:r.size,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})});
+      } else {
+        al('wn','['+r.status.toUpperCase()+'] '+r.file+' \u2014 '+(r.reason||''));
+      }
+    });
+    al('ok','[COMPLETE] '+d.total_pii+' PII fields masked');
+    stu+=UF.length; sts+=(d.results||[]).filter(r=>r.status==='success').length; stp+=tp;
+    updStats(); setTimeout(()=>{pw.style.display='none';pf.style.width='0%';},1200);
+    toast('Done! '+d.total_pii+' PII fields removed.','s');
+  }catch(e){clearInterval(iv);al('wn','[ERROR] Network error');toast('Network error.','e');pw.style.display='none';}
+  btn.disabled=false;
+}
+
+function updStats(){
+  document.getElementById('su').textContent=stu;
+  document.getElementById('ss').textContent=sts;
+  document.getElementById('sp').textContent=stp;
+}
+
+// ── All Files ──
+async function loadAllFiles(){
+  document.getElementById('aftbody').innerHTML='<tr class="er"><td colspan="8"><span class="spin"></span> Loading...</td></tr>';
+  try{
+    const res=await fetch('/api/admin/all-files',{headers:{Authorization:'Bearer '+TK}});
+    const d=await res.json();
+    allAF=d.files||[];
+    // Populate owner filter
+    const owners=[...new Set(allAF.map(f=>f.owner))];
+    const sel=document.getElementById('afowner');
+    sel.innerHTML='<option value="">All Users</option>'+owners.map(o=>'<option value="'+o+'">'+o+'</option>').join('');
+    filterAF();
+  }catch(e){document.getElementById('aftbody').innerHTML='<tr class="er"><td colspan="8">Failed to load.</td></tr>';}
+}
+
+function filterAF(){
+  const q=document.getElementById('afsearch').value.toLowerCase();
+  const ow=document.getElementById('afowner').value;
+  const f=allAF.filter(r=>(!ow||r.owner===ow)&&(!q||r.original.toLowerCase().includes(q)||r.owner.toLowerCase().includes(q)));
+  renderAF(f);
+}
+
+function renderAF(rows){
+  const tb=document.getElementById('aftbody');
+  if(!rows.length){tb.innerHTML='<tr class="er"><td colspan="8">No files found.</td></tr>';return;}
+  tb.innerHTML=rows.map(r=>{
+    const rc=r.risk_score||0;
+    const rcol=rc>=70?'#f87171':rc>=40?'var(--amber)':'var(--green)';
+    return `<tr>
+      <td><div style="font-weight:500;font-size:12px">${r.original}</div><div style="font-size:10px;color:var(--muted)">${r.sanitized||'—'}</div></td>
+      <td><span class="tag tp">${r.owner}</span></td>
+      <td style="color:var(--muted);font-size:11px">${r.size||'—'}</td>
+      <td><span class="tag tr">${r.pii_count} fields</span></td>
+      <td><div class="risk-bar"><div class="rb"><div class="rf" style="width:${rc}%;background:${rcol}"></div></div><span style="font-size:11px;color:${rcol}">${rc}%</span></div></td>
+      <td style="color:var(--muted);font-size:11px">${r.upload_ts||'—'}</td>
+      <td><button class="bsm bs-b" onclick="dlOrig('${r.owner}','${r.original}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Original</button></td>
+      <td>${r.sanitized?`<button class="bsm bs-g" onclick="dlSan('${r.sanitized}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Sanitized</button>`:'<span style="color:var(--muted);font-size:11px">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function dlOrig(owner,fn){
+  fetch('/api/admin/download-original/'+encodeURIComponent(owner)+'/'+encodeURIComponent(fn),{headers:{Authorization:'Bearer '+TK}})
+  .then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);toast('Downloading original: '+fn,'s');}).catch(()=>toast('Download failed.','e'));
+}
+function dlSan(fn){
+  fetch('/api/admin/download-sanitized/'+encodeURIComponent(fn),{headers:{Authorization:'Bearer '+TK}})
+  .then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);toast('Downloading sanitized: '+fn,'s');}).catch(()=>toast('Download failed.','e'));
+}
+
+// ── Activity ──
+async function loadActivity(){
+  try{
+    const res=await fetch('/api/admin/logs',{headers:{Authorization:'Bearer '+TK}});
+    const d=await res.json();
+    allAct=(d.logs||[]).reverse();
+    filterAct();
+  }catch(e){document.getElementById('acttbody').innerHTML='<tr class="er"><td colspan="6">Failed to load.</td></tr>';}
+}
+function filterAct(){
+  const f=document.getElementById('actfil').value;
+  const rows=f?allAct.filter(l=>l.action===f):allAct;
+  const atag={upload:'<span class="tag tp">upload</span>',sanitize:'<span class="tag ta">sanitize</span>',download_sanitized:'<span class="tag tg">dl-sanitized</span>',download_original:'<span class="tag tb">dl-original</span>',login:'<span class="tag tb">login</span>',login_failed:'<span class="tag tr">login-fail</span>',upload_blocked:'<span class="tag tr">blocked</span>'};
+  document.getElementById('acttbody').innerHTML=rows.length
+    ?rows.map(l=>`<tr><td style="color:var(--muted);font-size:11px;white-space:nowrap">${l.timestamp}</td><td style="font-weight:500;font-size:12px">${l.user}</td><td>${atag[l.action]||'<span class="tag tp">'+l.action+'</span>'}</td><td style="font-size:11px;color:var(--muted)">${l.filename||'—'}</td><td style="font-size:11px;color:var(--muted)">${l.ip||'—'}</td><td style="font-size:10px;color:rgba(200,215,255,.3);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${l.detail||''}">${l.detail||'—'}</td></tr>`).join('')
+    :'<tr class="er"><td colspan="6">No activity yet.</td></tr>';
+}
+
+// ── Audit Logs ──
+async function loadAuditLogs(){
+  document.getElementById('logtbody').innerHTML='<tr class="er"><td colspan="6"><span class="spin"></span> Loading...</td></tr>';
+  try{
+    const res=await fetch('/api/admin/logs',{headers:{Authorization:'Bearer '+TK}});
+    const d=await res.json();
+    allLogs=(d.logs||[]).reverse();
+    const users=[...new Set(allLogs.map(l=>l.user))];
+    const sel=document.getElementById('lusr');
+    sel.innerHTML='<option value="">All Users</option>'+users.map(u=>'<option>'+u+'</option>').join('');
+    filterLogs();
+    document.getElementById('logcnt').textContent=allLogs.length+' total entries';
+  }catch(e){document.getElementById('logtbody').innerHTML='<tr class="er"><td colspan="6">Failed to load.</td></tr>';}
+}
+function filterLogs(){
+  const q=document.getElementById('lsrch').value.toLowerCase();
+  const a=document.getElementById('lact').value;
+  const u=document.getElementById('lusr').value;
+  const f=allLogs.filter(l=>(!a||l.action===a)&&(!u||l.user===u)&&(!q||JSON.stringify(l).toLowerCase().includes(q)));
+  const atag={login:'tb',login_failed:'tr',upload:'tp',sanitize:'ta',download_sanitized:'tg',download_original:'tb',upload_blocked:'tr',logout:'tp'};
+  document.getElementById('logtbody').innerHTML=f.length
+    ?f.map(l=>`<tr><td style="color:var(--muted);font-size:11px;white-space:nowrap">${l.timestamp}</td><td style="font-weight:500;font-size:12px">${l.user}</td><td><span class="tag ${atag[l.action]||'tp'}">${l.action}</span></td><td style="font-size:11px;color:var(--muted)">${l.filename||'—'}</td><td style="font-size:11px;color:var(--muted)">${l.ip||'—'}</td><td style="font-size:10px;color:rgba(200,215,255,.3);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${l.detail||''}">${l.detail||'—'}</td></tr>`).join('')
+    :'<tr class="er"><td colspan="6">No entries match.</td></tr>';
+  document.getElementById('logcnt').textContent=f.length+' / '+allLogs.length+' entries';
+}
+function exportLogs(){
+  if(!allLogs.length){toast('No logs.','e');return;}
+  const csv='Timestamp,User,Action,File,IP,Detail\n'+allLogs.map(l=>[l.timestamp,l.user,l.action,l.filename||'',l.ip||'',(l.detail||'').replace(/,/g,';')].map(v=>'"'+v+'"').join(',')).join('\n');
+  const b=new Blob([csv],{type:'text/csv'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download='pii_audit_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);
+  toast('Exported audit log CSV.','s');
+}
+
+// ── Threat scan ──
+async function runScan(){
+  const c=document.getElementById('alerts-c'),bn=document.getElementById('tbanner');
+  c.innerHTML='<div style="text-align:center;padding:28px;color:var(--muted)"><span class="spin"></span> Scanning...</div>';
+  // Load security stats
+  try{
+    const sr=await fetch('/api/admin/security-stats',{headers:{Authorization:'Bearer '+TK}});
+    const sd=await sr.json();
+    document.getElementById('sec-stats').innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap"><span>&#128273; Tracked IPs: <strong style="color:var(--white)">${sd.tracked_ips||0}</strong></span><span style="color:var(--red)">&#128683; Blocked IPs: <strong>${sd.blocked_ips||0}</strong></span></div>`;
+  }catch(e){}
+  try{
+    const res=await fetch('/api/admin/threats',{headers:{Authorization:'Bearer '+TK}});
+    const d=await res.json();
+    const als=d.alerts||[];
+    const badge=document.getElementById('tc');
+    const high=als.filter(a=>a.severity==='HIGH').length;
+    document.getElementById('sthr').textContent=als.length;
+    if(!als.length){
+      badge.style.display='none';
+      bn.className='tbanner safe';
+      bn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg><div><div class="tbt">System Secure</div><div style="font-size:12px">No suspicious activity in audit logs.</div></div>';
+      c.innerHTML='<div style="text-align:center;padding:32px;color:var(--green);font-size:13px">&#10003; No threats detected.</div>';
+    } else {
+      badge.style.display='inline';badge.textContent=als.length;
+      bn.className='tbanner '+(high>0?'dang':'warn');
+      bn.innerHTML=high>0
+        ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg><div><div class="tbt">&#9888; '+high+' HIGH Severity Alert(s)</div><div style="font-size:12px">'+als.length+' total — immediate action required.</div></div>'
+        :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg><div><div class="tbt">'+als.length+' Suspicious Pattern(s)</div><div style="font-size:12px">Review below.</div></div>';
+      const tc={'HIGH':'tr','MEDIUM':'ta','LOW':'tb'};
+      const dc={'HIGH':'d-H','MEDIUM':'d-M','LOW':'d-L'};
+      c.innerHTML=als.map((a,i)=>`<div class="ac ${a.severity}"><div class="adot ${dc[a.severity]}"></div><div class="ab"><div class="at">${a.type}</div><div class="ad">${a.detail}</div><div class="am">User: <strong style="color:var(--white)">${a.user}</strong> &middot; ${a.time}</div></div><div style="text-align:right;flex-shrink:0"><span class="tag ${tc[a.severity]||'tb'}">${a.severity}</span><br/><button class="nbtn" onclick="sendNotif(${i})">&#128276; Notify</button></div></div>`).join('');
+    }
+    const sev=document.getElementById('nsev').value;
+    const toN=als.filter(a=>sev==='ALL'||(sev==='MEDIUM'&&['HIGH','MEDIUM'].includes(a.severity))||(sev==='HIGH'&&a.severity==='HIGH'));
+    if(toN.length) toast('\u26a0 '+toN.length+' threat(s) detected!','w');
+    else toast('Scan complete. '+als.length+' alert(s).',als.length?'w':'s');
+  }catch(e){c.innerHTML='<div style="text-align:center;padding:28px;color:var(--muted)">Scan failed.</div>';toast('Threat scan failed.','e');}
+}
+function sendNotif(i){
+  const t=document.getElementById('ntgt').value.trim();
+  if(!t){toast('Enter email/webhook first.','e');return;}
+  toast('&#128276; Alert sent to '+t,'s');
+}
+
+function doLogout(){
+  fetch('/api/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+TK}}).catch(()=>{});
+  localStorage.clear(); location.href='/';
+}
+
+// ── Toast ──
+let tt;
+function toast(msg,type='i'){
+  const el=document.getElementById('toast');
+  const ic={s:'<polyline points="20 6 9 17 4 12"/>',e:'<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',i:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>',w:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/>'};
+  el.className='toast t-'+type;
+  document.getElementById('t-ic').innerHTML=ic[type]||ic.i;
+  document.getElementById('t-msg').textContent=msg;
+  el.classList.add('on');
+  clearTimeout(tt);
+  tt=setTimeout(()=>el.classList.remove('on'),4000);
+}
+</script>
+<footer style="text-align:center;padding:14px 0 18px;font-size:11px;color:rgba(200,215,255,0.3);letter-spacing:0.06em;position:relative;z-index:10">
+  Powered by <span style="color:#00d4b4;font-weight:600">TechTitans</span>
+</footer>
+</body>
+</html>

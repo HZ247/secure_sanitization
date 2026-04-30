@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PII Shield — User Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060b18;--nav:rgba(6,11,24,.97);--card:rgba(13,22,45,.72);--bd:rgba(0,212,180,.14);--teal:#00d4b4;--dim:rgba(0,212,180,.18);--amber:#f59e0b;--red:#ef4444;--green:#10b981;--blue:#3b82f6;--purple:#8b5cf6;--white:#f0f4ff;--muted:rgba(200,215,255,.45);}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);}
+.bg-fx{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 50% at 20% 10%,rgba(0,80,140,.22),transparent 55%),radial-gradient(ellipse 50% 60% at 80% 90%,rgba(0,40,160,.16),transparent 55%),#060b18;}
+.grid-fx{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,180,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,180,.025) 1px,transparent 1px);background-size:52px 52px;}
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--nav);border-bottom:1px solid var(--bd);backdrop-filter:blur(24px);}
+.nav-brand{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;background:linear-gradient(135deg,#fff 40%,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-brand svg{width:20px;height:20px;color:var(--teal);-webkit-text-fill-color:initial;}
+.nav-r{display:flex;align-items:center;gap:12px;}
+.pill{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.pill-blue{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.28);color:#93c5fd;}
+.nav-user{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
+.ava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,rgba(59,130,246,.25),rgba(0,80,200,.25));border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#93c5fd;}
+.btn-logout{padding:6px 14px;border-radius:7px;background:transparent;border:1px solid rgba(239,68,68,.3);color:rgba(239,68,68,.8);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;}
+.btn-logout:hover{background:rgba(239,68,68,.08);color:var(--red);}
+.tabs{position:fixed;top:60px;left:0;right:0;z-index:150;display:flex;background:rgba(6,11,24,.98);border-bottom:1px solid var(--bd);backdrop-filter:blur(20px);padding:0 20px;overflow-x:auto;}
+.tab{display:flex;align-items:center;gap:7px;padding:12px 14px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.tab svg{width:13px;height:13px;}
+.tab:hover{color:var(--white);}
+.tab.on{color:var(--teal);border-bottom-color:var(--teal);}
+.bage{background:rgba(0,212,180,.2);color:var(--teal);border-radius:9px;font-size:9px;font-weight:700;padding:1px 6px;}
+.main{position:relative;z-index:10;margin-top:108px;padding:22px 26px 60px;max-width:1100px;margin-left:auto;margin-right:auto;}
+.panel{display:none;}.panel.on{display:block;}
+.ph{margin-bottom:20px;}
+.ph h1{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;margin-bottom:3px;}
+.ph p{font-size:12px;color:var(--muted);}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:20px;}
+.sc{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:15px 17px;backdrop-filter:blur(16px);display:flex;align-items:center;gap:12px;}
+.si{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.si svg{width:16px;height:16px;}
+.si-t{background:rgba(0,212,180,.12);color:var(--teal);}
+.si-b{background:rgba(59,130,246,.12);color:var(--blue);}
+.si-g{background:rgba(16,185,129,.12);color:var(--green);}
+.sv{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;}
+.sl{font-size:11px;color:var(--muted);margin-top:1px;}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.04);}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.ct{display:flex;align-items:center;gap:9px;}
+.ci{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ci svg{width:15px;height:15px;}
+.ci-t{background:rgba(0,212,180,.12);color:var(--teal);}
+.ci-b{background:rgba(59,130,246,.12);color:var(--blue);}
+.ci-g{background:rgba(16,185,129,.12);color:var(--green);}
+.ci-r{background:rgba(239,68,68,.12);color:var(--red);}
+.ci-a{background:rgba(245,158,11,.12);color:var(--amber);}
+.ct h2{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.ct p{font-size:11px;color:var(--muted);margin-top:1px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.dz{border:2px dashed rgba(0,212,180,.22);border-radius:11px;padding:26px 16px;text-align:center;cursor:pointer;transition:all .25s;background:rgba(0,0,0,.2);}
+.dz:hover,.dz.ov{border-color:var(--teal);background:rgba(0,212,180,.04);}
+.dz-ic{width:38px;height:38px;margin:0 auto 10px;background:rgba(0,212,180,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.dz-ic svg{width:19px;height:19px;color:var(--teal);}
+.dz h3{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px;}
+.dz p{font-size:11px;color:var(--muted);}
+.dz input{display:none;}
+.flist{margin-top:11px;display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;}
+.fi{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.04);}
+.fth{width:26px;height:26px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.fth svg{width:12px;height:12px;}
+.ft-pdf{background:rgba(239,68,68,.12);color:#f87171;}
+.ft-doc{background:rgba(59,130,246,.12);color:#60a5fa;}
+.ft-csv{background:rgba(16,185,129,.12);color:var(--green);}
+.ft-oth{background:rgba(200,215,255,.07);color:var(--muted);}
+.fm{flex:1;min-width:0;}
+.fm .fn{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fm .fs{font-size:10px;color:var(--muted);}
+.fdl{width:20px;height:20px;border-radius:5px;border:none;background:rgba(239,68,68,.08);color:rgba(239,68,68,.6);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.fdl:hover{background:rgba(239,68,68,.18);color:var(--red);}
+.fdl svg{width:10px;height:10px;}
+.opt-row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;}
+.opt{flex:1;min-width:140px;border:2px solid rgba(0,212,180,.14);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s;background:rgba(0,0,0,.2);text-align:center;}
+.opt:hover{border-color:rgba(0,212,180,.3);}
+.opt.sel{border-color:var(--teal);background:rgba(0,212,180,.06);}
+.opt-ic{width:30px;height:30px;border-radius:8px;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;}
+.opt-ic svg{width:14px;height:14px;}
+.opt h4{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;margin-bottom:2px;}
+.opt p{font-size:10px;color:var(--muted);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:9px;border:none;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .22s;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn svg{width:13px;height:13px;}
+.btn-t{background:linear-gradient(135deg,#00d4b4,#0088cc);color:#fff;box-shadow:0 4px 15px rgba(0,212,180,.26);}
+.btn-t:not(:disabled):hover{box-shadow:0 6px 22px rgba(0,212,180,.42);transform:translateY(-1px);}
+.btn-g{background:transparent;border:1px solid var(--bd);color:var(--muted);}
+.btn-g:hover{border-color:var(--teal);color:var(--teal);}
+.btn-row{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap;}
+.bic{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--teal);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;}
+.bic:hover{background:var(--dim);}
+.bic svg{width:11px;height:11px;}
+.bsm{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;border:none;cursor:pointer;transition:all .2s;}
+.bsm svg{width:10px;height:10px;}
+.bsm:disabled{opacity:.4;cursor:default;}
+.bs-g{background:rgba(16,185,129,.12);color:var(--green);}
+.bs-g:hover:not(:disabled){background:rgba(16,185,129,.25);}
+.bs-b{background:rgba(59,130,246,.1);color:#93c5fd;}
+.bs-b:hover:not(:disabled){background:rgba(59,130,246,.22);}
+.bs-a{background:rgba(245,158,11,.1);color:var(--amber);}
+.bs-a:hover:not(:disabled){background:rgba(245,158,11,.22);}
+.bs-r{background:rgba(239,68,68,.08);color:#f87171;}
+.prg-w{margin-top:11px;display:none;}
+.prg-l{font-size:11px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between;}
+.prg-b{height:4px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.prg-f{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--teal),#0088cc);width:0%;transition:width .15s linear;}
+.notice{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:10px;margin-bottom:16px;font-size:12px;}
+.notice-b{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.22);color:#93c5fd;}
+.notice-g{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.22);color:var(--green);}
+.notice svg{width:15px;height:15px;flex-shrink:0;margin-top:1px;}
+.logb{padding:10px;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.05);font-family:monospace;font-size:11px;color:rgba(200,215,255,.5);overflow-y:auto;}
+.ll{line-height:1.85;}
+.ll.ok{color:var(--green);}
+.ll.wn{color:var(--amber);}
+.ll.nf{color:var(--teal);}
+.ll.er{color:#f87171;}
+.tw{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{text-align:left;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;padding:0 10px 9px;border-bottom:1px solid var(--bd);white-space:nowrap;}
+.tbl td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(0,212,180,.025);}
+.tbl .er td{text-align:center;color:var(--muted);padding:28px 10px !important;}
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap;}
+.tg{background:rgba(16,185,129,.12);color:var(--green);}
+.tr{background:rgba(239,68,68,.12);color:#f87171;}
+.ta{background:rgba(245,158,11,.12);color:var(--amber);}
+.tb{background:rgba(59,130,246,.12);color:#93c5fd;}
+.tp{background:rgba(139,92,246,.12);color:#c4b5fd;}
+.vt-clean{color:var(--green);}
+.vt-sus{color:var(--amber);}
+.vt-mal{color:#f87171;}
+.vt-uk{color:var(--muted);}
+.risk-bar{display:inline-flex;align-items:center;gap:5px;}
+.rb{height:4px;background:rgba(255,255,255,.08);border-radius:3px;width:50px;}
+.rf{height:100%;border-radius:3px;}
+.ltb{display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap;}
+.lsw{flex:1;min-width:130px;position:relative;}
+.lsw svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:var(--muted);pointer-events:none;}
+.lsw input{width:100%;padding:7px 9px 7px 28px;background:rgba(0,0,0,.3);border:1px solid rgba(0,212,180,.12);border-radius:8px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;transition:all .2s;}
+.lsw input::placeholder{color:rgba(200,215,255,.2);}
+.lsw input:focus{border-color:var(--teal);}
+.fsel{padding:7px 10px;background:rgba(0,0,0,.3);border:1px solid rgba(0,212,180,.12);border-radius:8px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;cursor:pointer;}
+.fsel option{background:#0d1628;}
+.vt-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.vt-in{flex:1;min-width:180px;padding:8px 10px;background:rgba(0,0,0,.3);border:1px solid rgba(0,212,180,.12);border-radius:8px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;transition:all .2s;}
+.vt-in:focus{border-color:var(--teal);}
+.vt-res{padding:12px 14px;border-radius:10px;font-size:12px;margin-top:11px;display:none;}
+.vt-res.clean{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.25);color:var(--green);}
+.vt-res.sus{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);color:var(--amber);}
+.vt-res.mal{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.25);color:#f87171;}
+.vt-res.unk{background:rgba(200,215,255,.04);border:1px solid rgba(200,215,255,.1);color:var(--muted);}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,212,180,.3);border-top-color:var(--teal);border-radius:50%;animation:spn .7s linear infinite;}
+@keyframes spn{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;right:20px;z-index:9999;padding:11px 16px;border-radius:11px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:9px;backdrop-filter:blur(20px);box-shadow:0 8px 30px rgba(0,0,0,.4);transform:translateY(60px);opacity:0;transition:all .3s cubic-bezier(.22,.68,0,1.2);max-width:320px;}
+.toast.on{transform:translateY(0);opacity:1;}
+.toast svg{width:13px;height:13px;flex-shrink:0;}
+.t-s{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);color:var(--green);}
+.t-e{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#f87171;}
+.t-i{background:rgba(0,212,180,.12);border:1px solid rgba(0,212,180,.3);color:var(--teal);}
+.t-w{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--amber);}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.main{padding:14px 12px 60px}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(0,212,180,.2);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div><div class="grid-fx"></div>
+<nav class="nav">
+  <div class="nav-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>PII Shield
+  </div>
+  <div class="nav-r">
+    <span class="pill pill-blue">&#128100; User</span>
+    <div class="nav-user"><div class="ava" id="ava">U</div><span id="uname">user</span></div>
+    <button class="btn-logout" onclick="doLogout()">Logout</button>
+  </div>
+</nav>
+<div class="tabs">
+  <button class="tab on" id="tn-upload" onclick="sw('upload')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload
+  </button>
+  <button class="tab" id="tn-myfiles" onclick="sw('myfiles')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>My Uploads
+    <span class="bage" id="my-count">0</span>
+  </button>
+  <button class="tab" id="tn-sanitized" onclick="sw('sanitized')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Sanitized
+    <span class="bage" id="san-count">0</span>
+  </button>
+  <button class="tab" id="tn-vtscan" onclick="sw('vtscan')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>VT Scanner
+  </button>
+</div>
+<main class="main">
+  <div class="stats">
+    <div class="sc"><div class="si si-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div><div class="sv" id="su">0</div><div class="sl">My Uploads</div></div></div>
+    <div class="sc"><div class="si si-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div><div class="sv" id="sd">0</div><div class="sl">Available Sanitized</div></div></div>
+    <div class="sc"><div class="si si-g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="sv" id="sp">0</div><div class="sl">PII Fields Protected</div></div></div>
+  </div>
+
+  <!-- UPLOAD PANEL -->
+  <div class="panel on" id="panel-upload">
+    <div class="ph"><h1>Upload &amp; Sanitize</h1><p>Upload documents, choose to sanitize PII now or later. Files are VirusTotal scanned on upload.</p></div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><div class="ci ci-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div><h2>Upload Documents</h2><p>PDF, DOCX, CSV, JSON, SQL, TXT, MD</p></div></div></div>
+        <div class="dz" id="dz" onclick="document.getElementById('fi').click()" ondragover="dvr(event)" ondragleave="dlv()" ondrop="ddp(event)">
+          <div class="dz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <h3>Drop files here</h3><p>or click to browse &middot; max 50MB</p>
+          <input type="file" id="fi" multiple accept=".pdf,.docx,.csv,.xlsx,.txt,.sql,.json" onchange="hf(this.files)"/>
+        </div>
+        <div class="flist" id="flist"></div>
+        <!-- Upload mode selector -->
+        <div class="opt-row" id="opt-row">
+          <div class="opt sel" id="opt-upload" onclick="selOpt('upload')">
+            <div class="opt-ic" style="background:rgba(59,130,246,.12);color:#93c5fd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+            <h4>Upload Only</h4><p>Store original, sanitize later</p>
+          </div>
+          <div class="opt" id="opt-sanitize" onclick="selOpt('sanitize')">
+            <div class="opt-ic" style="background:rgba(0,212,180,.12);color:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+            <h4>Upload &amp; Sanitize</h4><p>Remove PII immediately</p>
+          </div>
+        </div>
+        <div class="prg-w" id="pw"><div class="prg-l"><span id="pl">Processing...</span><span id="pp">0%</span></div><div class="prg-b"><div class="prg-f" id="pf"></div></div></div>
+        <div class="btn-row">
+          <button class="btn btn-t" id="ubtn" onclick="doUpload()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload Files
+          </button>
+          <button class="btn btn-g" onclick="clearF()">Clear</button>
+        </div>
+        <div id="up-results" style="margin-top:12px;display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><div class="ci ci-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><h2>Upload Log</h2><p>Real-time status</p></div></div><button class="bic" onclick="document.getElementById('logb').innerHTML='<div class=\'ll nf\'>[INFO] Log cleared.</div>'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Clear</button></div>
+        <div class="logb" id="logb" style="height:310px"><div class="ll nf">[INFO] PII Shield v3 ready. Drop files and choose upload mode.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY FILES PANEL -->
+  <div class="panel" id="panel-myfiles">
+    <div class="ph"><h1>My Uploads</h1><p>Your own uploaded files &mdash; only you can view and download your originals</p></div>
+    <div class="notice notice-b">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div><strong>Private:</strong> These are your personal uploads. No other user can view or download your original files.</div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ci ci-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div><h2>My Original Files</h2><p>Download originals or sanitize them now</p></div></div>
+        <div style="display:flex;gap:6px">
+          <div class="lsw" style="min-width:150px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search..." id="mfsrch" oninput="filterMF()"/></div>
+          <button class="bic" onclick="loadMyFiles()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table class="tbl">
+          <thead><tr><th>Filename</th><th>Size</th><th>VT Scan</th><th>Sanitized</th><th>Uploaded</th><th>Actions</th></tr></thead>
+          <tbody id="mftbody"><tr class="er"><td colspan="6">Click Refresh to load your files.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SANITIZED PANEL -->
+  <div class="panel" id="panel-sanitized">
+    <div class="ph"><h1>Sanitized Files</h1><p>All PII-removed files &mdash; available to all users for safe download</p></div>
+    <div class="notice notice-g">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      <div><strong>Safe to share:</strong> All personal identifiers have been removed. Output format matches input format (JSON&rarr;JSON, SQL&rarr;SQL, etc.)</div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="ci ci-g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div><div><h2>All Sanitized Documents</h2><p>PII-masked, format-preserved outputs</p></div></div>
+        <div style="display:flex;gap:6px">
+          <div class="lsw" style="min-width:160px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search..." id="sfsrch" oninput="filterSF()"/></div>
+          <button class="bic" onclick="loadSanitized()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table class="tbl">
+          <thead><tr><th>Sanitized File</th><th>Original</th><th>Size</th><th>PII Removed</th><th>Risk</th><th>Date</th><th>Download</th></tr></thead>
+          <tbody id="sftbody"><tr class="er"><td colspan="7">Click Refresh to load sanitized files.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- VT SCANNER PANEL -->
+  <div class="panel" id="panel-vtscan">
+    <div class="ph"><h1>VirusTotal Scanner</h1><p>Scan URLs, IP addresses, and domains for malware and malicious content</p></div>
+    <div class="card">
+      <div class="ch"><div class="ct"><div class="ci ci-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><h2>Scan URL / IP / Domain</h2><p>Check any target against 70+ security engines via VirusTotal</p></div></div></div>
+      <div class="vt-row">
+        <select class="fsel" id="vt-kind" style="min-width:100px">
+          <option value="url">URL</option>
+          <option value="ip">IP Address</option>
+          <option value="domain">Domain</option>
+        </select>
+        <input type="text" class="vt-in" id="vt-target" placeholder="https://example.com or 8.8.8.8 or domain.com" onkeydown="if(event.key==='Enter')doVtScan()"/>
+        <button class="bic" onclick="doVtScan()" id="vt-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Scan
+        </button>
+      </div>
+      <div class="vt-res" id="vt-res"></div>
+      <div style="margin-top:18px;border-top:1px solid var(--bd);padding-top:14px">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Recent Scans</div>
+        <div id="vt-history" style="display:flex;flex-direction:column;gap:7px">
+          <div style="font-size:11px;color:rgba(200,215,255,.25)">No scans yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="t-ic"></svg><span id="t-msg"></span></div>
+<script>
+const TK = localStorage.getItem('token');
+const UN = localStorage.getItem('username') || 'user';
+if (!TK) { location.href = '/'; }
+document.getElementById('uname').textContent = UN;
+document.getElementById('ava').textContent = UN.charAt(0).toUpperCase();
+
+const UF = []; let allMF=[], allSF=[], vtHist=[], uploadMode='upload';
+
+function sw(n){
+  document.querySelectorAll('.panel,.tab').forEach(e=>e.classList.remove('on'));
+  document.getElementById('panel-'+n).classList.add('on');
+  document.getElementById('tn-'+n).classList.add('on');
+  if(n==='myfiles')   loadMyFiles();
+  if(n==='sanitized') loadSanitized();
+}
+
+// Mode selector
+function selOpt(m){
+  uploadMode=m;
+  document.getElementById('opt-upload').classList.toggle('sel',m==='upload');
+  document.getElementById('opt-sanitize').classList.toggle('sel',m==='sanitize');
+  document.getElementById('ubtn').textContent = m==='sanitize' ? 'Upload & Sanitize' : 'Upload Files';
+}
+
+// Dropzone
+function dvr(e){e.preventDefault();document.getElementById('dz').classList.add('ov');}
+function dlv(){document.getElementById('dz').classList.remove('ov');}
+function ddp(e){e.preventDefault();dlv();hf(e.dataTransfer.files);}
+function ec(n){const x=n.split('.').pop().toLowerCase();return {pdf:'ft-pdf',doc:'ft-doc',docx:'ft-doc',csv:'ft-csv',xlsx:'ft-csv'}[x]||'ft-oth';}
+function sz(b){if(!b)return '—';if(typeof b==='string')return b;if(b<1024)return b+'B';if(b<1048576)return (b/1024).toFixed(1)+'KB';return (b/1048576).toFixed(1)+'MB';}
+function ico(n){const x=n.split('.').pop().toLowerCase();if(x==='pdf')return '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>';return '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>';}
+function hf(fs){Array.from(fs).forEach(f=>{if(!UF.find(u=>u.name===f.name))UF.push(f);});rfl();}
+function rfl(){document.getElementById('flist').innerHTML=UF.map((f,i)=>`<div class="fi"><div class="fth ${ec(f.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ico(f.name)}</svg></div><div class="fm"><div class="fn">${f.name}</div><div class="fs">${sz(f.size)}</div></div><button class="fdl" onclick="rmF(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>`).join('');}
+function rmF(i){UF.splice(i,1);rfl();}
+function clearF(){UF.length=0;document.getElementById('flist').innerHTML='';document.getElementById('up-results').innerHTML='';}
+
+function al(cls,msg){const lb=document.getElementById('logb');lb.innerHTML+=`<div class="ll ${cls}">${msg}</div>`;lb.scrollTop=lb.scrollHeight;}
+
+// Upload
+async function doUpload(){
+  if(!UF.length){toast('No files selected.','e');return;}
+  const btn=document.getElementById('ubtn'),pw=document.getElementById('pw'),pf=document.getElementById('pf'),pp=document.getElementById('pp'),pl=document.getElementById('pl'),res_el=document.getElementById('up-results');
+  btn.disabled=true;pw.style.display='block';pf.style.width='5%';pp.textContent='5%';res_el.innerHTML='';
+  al('nf','[INFO] Starting upload... mode: '+uploadMode);
+  const fd=new FormData(); UF.forEach(f=>fd.append('files',f));
+  const endpoint = uploadMode==='sanitize' ? '/api/user/upload-sanitize' : '/api/user/upload';
+  let fp=5; const iv=setInterval(()=>{if(fp<80){fp+=3;pf.style.width=fp+'%';pp.textContent=fp+'%';}},200);
+  pl.textContent=uploadMode==='sanitize'?'Uploading & sanitizing...':'Uploading...';
+  try{
+    const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+TK},body:fd});
+    clearInterval(iv);
+    if(res.status===401||res.status===422){toast('Session expired.','e');setTimeout(doLogout,1500);return;}
+    const d=await res.json();
+    if(!res.ok){al('er','[ERROR] '+(d.error||'Upload failed'));toast(d.error||'Failed','e');pw.style.display='none';btn.disabled=false;return;}
+    pf.style.width='100%';pp.textContent='100%';pl.textContent='Done!';
+    let ok=0, blocked=0;
+    (d.results||[]).forEach(r=>{
+      if(r.status==='blocked'||r.status==='blocked_vt'){
+        blocked++;
+        al('er','[BLOCKED] '+r.file+' — '+(r.reason||'blocked'));
+        res_el.innerHTML+=`<div class="fi"><div class="fm"><div class="fn">${r.file}</div><div class="fs" style="color:#f87171">${r.reason||'blocked'}</div></div><span class="tag tr">Blocked</span></div>`;
+      } else if(r.status==='skipped'){
+        al('wn','[SKIP] '+r.file+' — '+(r.reason||'skipped'));
+      } else {
+        ok++;
+        const vts=r.vt_status||'unknown';
+        const vtcol=vts==='clean'?'var(--green)':vts==='suspicious'?'var(--amber)':vts==='malicious'?'#f87171':'var(--muted)';
+        al('ok','[OK] '+r.file+' ('+r.size+') VT: '+vts);
+        if(r.pii_found) al('nf','    PII masked: '+r.pii_found+' fields, risk: '+r.risk+'%');
+        res_el.innerHTML+=`<div class="fi"><div class="fth ${ec(r.file)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ico(r.file)}</svg></div><div class="fm"><div class="fn">${r.file}</div><div class="fs">${r.size} &bull; VT: <span style="color:${vtcol}">${vts}</span>${r.pii_found?(' &bull; '+r.pii_found+' PII masked'):''}</div></div><span class="tag tg">&#10003; Saved</span></div>`;
+      }
+    });
+    const n=parseInt(document.getElementById('su').textContent)||0;
+    document.getElementById('su').textContent=n+ok;
+    document.getElementById('my-count').textContent=n+ok;
+    if(ok) toast(ok+' file(s) saved'+(blocked?', '+blocked+' blocked':''),'s');
+    else if(blocked) toast(blocked+' file(s) blocked by security scan','w');
+    UF.length=0; document.getElementById('flist').innerHTML='';
+    setTimeout(()=>{pw.style.display='none';pf.style.width='0%';},1200);
+  }catch(e){clearInterval(iv);al('er','[ERROR] Network error: '+e.message);toast('Network error.','e');pw.style.display='none';}
+  btn.disabled=false;
+}
+
+// My Files
+async function loadMyFiles(){
+  document.getElementById('mftbody').innerHTML='<tr class="er"><td colspan="6"><span class="spin"></span> Loading...</td></tr>';
+  try{
+    const r=await fetch('/api/user/my-files',{headers:{Authorization:'Bearer '+TK}});
+    const d=await r.json();
+    allMF=d.files||[];
+    document.getElementById('su').textContent=allMF.length;
+    document.getElementById('my-count').textContent=allMF.length;
+    filterMF();
+  }catch(e){document.getElementById('mftbody').innerHTML='<tr class="er"><td colspan="6">Failed to load.</td></tr>';}
+}
+
+function vtTag(s){
+  const m={clean:'<span class="tag tg">&#10003; Clean</span>',suspicious:'<span class="tag ta">&#9888; Suspicious</span>',malicious:'<span class="tag tr">&#9888; Malicious</span>',no_api_key:'<span class="tag tp">No API Key</span>',pending:'<span class="tag tb">Pending</span>'};
+  return m[s]||`<span class="tag tp">${s||'—'}</span>`;
+}
+
+function filterMF(){
+  const q=document.getElementById('mfsrch').value.toLowerCase();
+  const f=q?allMF.filter(r=>(r.original||'').toLowerCase().includes(q)):allMF;
+  const tb=document.getElementById('mftbody');
+  if(!f.length){tb.innerHTML='<tr class="er"><td colspan="6">'+(allMF.length?'No match.':'No uploads yet.')+'</td></tr>';return;}
+  tb.innerHTML=f.map(r=>{
+    const hasSan=!!(r.sanitized);
+    const canSan=!hasSan;
+    return `<tr>
+      <td style="font-weight:500;font-size:12px">${r.original}</td>
+      <td style="color:var(--muted);font-size:11px">${r.size_str||r.size||'—'}</td>
+      <td>${vtTag(r.vt_status)}</td>
+      <td>${hasSan?'<span class="tag tg">&#10003; Done</span>':'<span class="tag ta">Pending</span>'}</td>
+      <td style="color:var(--muted);font-size:11px">${r.upload_ts||'—'}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap;padding:7px 10px">
+        <button class="bsm bs-b" onclick="dlOrig('${r.original}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Original</button>
+        <button class="bsm bs-a" ${canSan?'':'disabled'} onclick="${canSan?`doSanitize('${r.original}', this)`:''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>${canSan?'Sanitize Now':'Sanitized'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function dlOrig(fn){
+  fetch('/api/user/my-original/'+encodeURIComponent(fn),{headers:{Authorization:'Bearer '+TK}})
+  .then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);toast('Downloading: '+fn,'s');}).catch(()=>toast('Download failed.','e'));
+}
+
+async function doSanitize(fn, btn){
+  if(btn){btn.disabled=true;btn.textContent='...';}
+  try{
+    const r=await fetch('/api/user/sanitize-file',{method:'POST',headers:{Authorization:'Bearer '+TK,'Content-Type':'application/json'},body:JSON.stringify({filename:fn})});
+    const d=await r.json();
+    if(r.ok){toast('Sanitized! '+d.pii_found+' PII fields removed.','s');loadMyFiles();}
+    else{toast(d.error||'Sanitize failed.','e');if(btn){btn.disabled=false;btn.textContent='Sanitize Now';}}
+  }catch(e){toast('Network error.','e');if(btn){btn.disabled=false;btn.textContent='Sanitize Now';}}
+}
+
+// Sanitized
+async function loadSanitized(){
+  document.getElementById('sftbody').innerHTML='<tr class="er"><td colspan="7"><span class="spin"></span> Loading...</td></tr>';
+  try{
+    const r=await fetch('/api/user/sanitized-files',{headers:{Authorization:'Bearer '+TK}});
+    const d=await r.json();
+    allSF=d.files||[];
+    const totalPii=allSF.reduce((s,f)=>s+(f.pii_count||0),0);
+    document.getElementById('sd').textContent=allSF.length;
+    document.getElementById('san-count').textContent=allSF.length;
+    document.getElementById('sp').textContent=totalPii;
+    filterSF();
+  }catch(e){document.getElementById('sftbody').innerHTML='<tr class="er"><td colspan="7">Failed to load.</td></tr>';}
+}
+
+function filterSF(){
+  const q=document.getElementById('sfsrch').value.toLowerCase();
+  const f=q?allSF.filter(r=>(r.sanitized||'').toLowerCase().includes(q)||(r.original||'').toLowerCase().includes(q)):allSF;
+  const tb=document.getElementById('sftbody');
+  if(!f.length){tb.innerHTML='<tr class="er"><td colspan="7">'+(allSF.length?'No match.':'No sanitized files available yet.')+'</td></tr>';return;}
+  tb.innerHTML=f.map(r=>{
+    const rc=r.risk_score||0;
+    const rcol=rc>=70?'#f87171':rc>=40?'var(--amber)':'var(--green)';
+    return `<tr>
+      <td style="font-weight:500;font-size:12px">${r.sanitized}</td>
+      <td style="color:var(--muted);font-size:11px">${r.original}</td>
+      <td style="color:var(--muted);font-size:11px">${r.size||'—'}</td>
+      <td><span class="tag tr">${r.pii_count} fields</span></td>
+      <td><div class="risk-bar"><div class="rb"><div class="rf" style="width:${rc}%;background:${rcol}"></div></div><span style="font-size:11px;color:${rcol}">${rc}%</span></div></td>
+      <td style="color:var(--muted);font-size:11px">${r.upload_ts||'—'}</td>
+      <td><button class="bsm bs-g" onclick="dlSan('${r.sanitized}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function dlSan(fn){
+  fetch('/api/user/download-sanitized/'+encodeURIComponent(fn),{headers:{Authorization:'Bearer '+TK}})
+  .then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);toast('Downloading: '+fn,'s');}).catch(()=>toast('Download failed.','e'));
+}
+
+// VT Scanner
+async function doVtScan(){
+  const target=document.getElementById('vt-target').value.trim();
+  const kind=document.getElementById('vt-kind').value;
+  const btn=document.getElementById('vt-btn');
+  const res=document.getElementById('vt-res');
+  if(!target){toast('Enter a target to scan.','e');return;}
+  btn.innerHTML='<span class="spin"></span> Scanning...';btn.disabled=true;
+  res.style.display='none';
+  try{
+    const r=await fetch('/api/vt/scan-url',{method:'POST',headers:{Authorization:'Bearer '+TK,'Content-Type':'application/json'},body:JSON.stringify({target,kind})});
+    const d=await r.json();
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Scan';btn.disabled=false;
+    if(d.status==='no_api_key'){res.className='vt-res unk';res.innerHTML='<strong>VirusTotal API key not configured.</strong> Add VT_API_KEY to your .env file.';res.style.display='block';return;}
+    const cls=d.status==='malicious'?'mal':d.status==='suspicious'?'sus':d.status==='clean'?'clean':'unk';
+    const ic=d.status==='malicious'?'&#9888;':d.status==='suspicious'?'&#9888;':d.status==='clean'?'&#10003;':'&#8263;';
+    res.className='vt-res '+cls;
+    res.innerHTML=`<strong>${ic} ${target}</strong> — ${d.detail||d.status}<br/><span style="font-size:10px;opacity:.7">${kind.toUpperCase()} scan &bull; ${d.malicious||0} malicious, ${d.suspicious||0} suspicious${d.permalink?` &bull; <a href="${d.permalink}" target="_blank" style="color:inherit">VT Report</a>`:''}`;
+    res.style.display='block';
+    // Add to history
+    vtHist.unshift({target,kind,status:d.status,detail:d.detail,time:new Date().toLocaleTimeString()});
+    if(vtHist.length>8) vtHist.pop();
+    const hEl=document.getElementById('vt-history');
+    hEl.innerHTML=vtHist.map(h=>{
+      const c=h.status==='malicious'?'#f87171':h.status==='suspicious'?'var(--amber)':h.status==='clean'?'var(--green)':'var(--muted)';
+      return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(0,0,0,.2);border-radius:7px;border:1px solid rgba(255,255,255,.04)"><span class="tag tp" style="flex-shrink:0">${h.kind}</span><span style="flex:1;font-size:11px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.target}</span><span style="font-size:10px;color:${c};font-weight:600">${h.status}</span><span style="font-size:10px;color:var(--muted)">${h.time}</span></div>`;
+    }).join('');
+    toast('VT scan: '+d.status, d.status==='malicious'?'e':d.status==='suspicious'?'w':'s');
+  }catch(e){btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Scan';btn.disabled=false;toast('Scan failed.','e');}
+}
+
+function doLogout(){fetch('/api/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+TK}}).catch(()=>{});localStorage.clear();location.href='/';}
+
+let tt;
+function toast(msg,type='i'){
+  const el=document.getElementById('toast');
+  const ic={s:'<polyline points="20 6 9 17 4 12"/>',e:'<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',i:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>',w:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/>'};
+  el.className='toast t-'+type;
+  document.getElementById('t-ic').innerHTML=ic[type]||ic.i;
+  document.getElementById('t-msg').textContent=msg;
+  el.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),4000);
+}
+</script>
+<footer style="text-align:center;padding:14px 0 18px;font-size:11px;color:rgba(200,215,255,0.3);letter-spacing:0.06em;position:relative;z-index:10">
+  Powered by <span style="color:#00d4b4;font-weight:600">TechTitans</span>
+</footer>
+</body>
+</html>
